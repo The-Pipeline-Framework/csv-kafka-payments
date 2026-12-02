@@ -10,7 +10,7 @@ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--uploa
 if args.execute_workers and args.uploads_only:parser.error('--execute-workers requires native admission')
 if args.host_source and not args.host_jar:parser.error('--host-source requires --host-jar')
 HOST_SOURCE=args.host_source or ('pinned-fixture' if args.host_jar else 'default-snapshot')
-HOST_ARTIFACT_SOURCE={'pinned-fixture':'explicit pinned artifact; provenance in qualification receipt','bom-dependency':'bom-managed maven dependency; digest verified from active cache','default-snapshot':'normal public snapshot'}[HOST_SOURCE]
+HOST_ARTIFACT_SOURCE={'pinned-fixture':'explicit pinned artifact; provenance in qualification receipt','bom-dependency':'bom-managed maven dependency; sha256 fingerprinted from active cache','default-snapshot':'normal public snapshot'}[HOST_SOURCE]
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 java_home=os.environ.get('JAVA_HOME');javac=shutil.which('javac')
 if not java_home and not javac:raise RuntimeError('A JDK 21 installation is required; set JAVA_HOME')
