@@ -52,6 +52,7 @@ if not p.exists():
             temporary.unlink(missing_ok=True)
 PY
   HOST_SHA256="$TPF_PILOT_HOST_FIXTURE_SHA256"
+  HOST_SOURCE="pinned-fixture"
 else
   rm -rf "$pilot_repo/target/pilot-host-fixture"
   ./mvnw -B -ntp -f durable-action-lambda-svc/pom.xml \
@@ -68,10 +69,12 @@ else
   fi
   cp "${resolved_host_jars[0]}" "$HOST_JAR"
   HOST_SHA256=$(python3 -c 'import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$HOST_JAR")
+  HOST_SOURCE="bom-dependency"
 fi
 python3 self-host/pilot/run-local-proof.py --execute-workers --probe-part-limit \
   --host-jar "$HOST_JAR" \
-  --host-sha256 "$HOST_SHA256"
+  --host-sha256 "$HOST_SHA256" \
+  --host-source "$HOST_SOURCE"
 
 # Retain the compiled metadata from the variant that produced the proven ZIPs.
 mkdir -p target/pilot-local-proof/worker-variant
