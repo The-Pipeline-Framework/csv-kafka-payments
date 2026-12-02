@@ -116,12 +116,12 @@ class DurableCompositionTest {
             assertThat(stream).as("Actual producer contract is packaged").isNotNull();
             var contract = PipelineJson.mapper().readTree(stream);
             var definition = contract.path("canonicalTypes").path("CsvPaymentsInputFile");
-            assertThat(definition.path("runtimeClass").asText()).isEqualTo(CsvPaymentsInputFile.class.getName());
-            assertThat(definition.path("definitionFingerprint").asText()).as("Canonical type fingerprint is present").isNotBlank();
-            assertThat(contract.path("canonicalCatalogFingerprint").asText()).as("Canonical catalog fingerprint is present").isNotBlank();
+            assertThat(definition.path("runtimeClass").asString("")).isEqualTo(CsvPaymentsInputFile.class.getName());
+            assertThat(definition.path("definitionFingerprint").asString("")).as("Canonical type fingerprint is present").isNotBlank();
+            assertThat(contract.path("canonicalCatalogFingerprint").asString("")).as("Canonical catalog fingerprint is present").isNotBlank();
             var binding = new CanonicalPayloadBinding("CsvPaymentsInputFile",
-                definition.path("definitionFingerprint").asText(),
-                contract.path("canonicalCatalogFingerprint").asText(), CsvPaymentsInputFile.class,
+                definition.path("definitionFingerprint").asString(""),
+                contract.path("canonicalCatalogFingerprint").asString(""), CsvPaymentsInputFile.class,
                 PipelineJson.mapper().getTypeFactory().constructType(CsvPaymentsInputFile.class));
             var codec = new JsonDurablePayloadCodec();
             var restored = (CsvPaymentsInputFile) codec.decode(codec.encode(decoded, binding), binding);
@@ -135,7 +135,7 @@ class DurableCompositionTest {
             var compiled = PipelineJson.mapper().readTree(stream).path("order");
             assertThat(compiled.isArray()).isTrue();
             var order = new java.util.ArrayList<String>();
-            compiled.forEach(step -> order.add(step.asText()));
+            compiled.forEach(step -> order.add(step.asString("")));
             assertThat(order).contains(
                 "org.pipelineframework.csv.service.pipeline.ProcessCsvPaymentsInputDeferredCompletionStep",
                 "org.pipelineframework.csv.service.pipeline.ProcessFinalizePaymentOutputRestClientStep");

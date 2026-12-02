@@ -18,7 +18,7 @@ package org.pipelineframework.csv.common.domain;
 
 import static java.text.MessageFormat.format;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;

@@ -21,7 +21,19 @@ class ObservabilityProofTest(unittest.TestCase):
             {"metric": {"job": service}, "value": [1, "12"]} for service in SPANS]}}
 
     def test_all_processes_and_completion_continuity_are_required(self):
-        self.assertEqual("verified", verify("", "", self.fetch)["delivery"])
+        queries = []
+
+        def recording_fetch(url):
+            parsed = urlparse(url)
+            if parsed.path == "/api/search":
+                queries.append(parse_qs(parsed.query)["q"][0])
+            return self.fetch(url)
+
+        self.assertEqual("verified", verify("", "", recording_fetch)["delivery"])
+        self.assertIn(
+            '{ resource.service.name = "csv-persistence" && span.rpc.system.name = "grpc" }',
+            queries,
+        )
         with self.assertRaisesRegex(AssertionError, "csv-worker"):
             verify("", "", lambda url: self.fetch(url, missing_worker=True))
         with self.assertRaisesRegex(AssertionError, "lost its parent"):

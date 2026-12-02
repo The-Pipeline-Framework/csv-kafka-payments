@@ -16,8 +16,8 @@
 
 package org.pipelineframework.csv.common.dto;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.Currency;

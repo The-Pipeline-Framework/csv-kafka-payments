@@ -13,17 +13,17 @@ public class InvokePilot {
  private static void inject(Object bean,String name,Object value) throws Exception {
   var field=bean.getClass().getDeclaredField(name);field.setAccessible(true);field.set(bean,value);
  }
- private static com.amazonaws.services.lambda.runtime.events.SQSEvent sqsEvent(com.fasterxml.jackson.databind.JsonNode input) throws Exception {
+ private static com.amazonaws.services.lambda.runtime.events.SQSEvent sqsEvent(tools.jackson.databind.JsonNode input) throws Exception {
   // AWS's serializer maps "Records" / "eventSourceARN" to Java bean names.
   // Adapt only event fields here; PipelineJson stays strict for pipeline values.
   if(input==null || !input.isObject() || !input.path("Records").isArray())
    throw new IllegalArgumentException("Fixture SQS event requires a Records array");
-  var eventObject=(com.fasterxml.jackson.databind.node.ObjectNode)input.deepCopy();
+  var eventObject=(tools.jackson.databind.node.ObjectNode)input.deepCopy();
   eventObject.set("records",eventObject.remove("Records"));
   for(var record:eventObject.path("records")) {
-   if(!record.isObject() || !record.path("eventSourceARN").isTextual())
+   if(!record.isObject() || !record.path("eventSourceARN").isString())
     throw new IllegalArgumentException("Fixture SQS record requires eventSourceARN");
-   var object=(com.fasterxml.jackson.databind.node.ObjectNode)record;
+   var object=(tools.jackson.databind.node.ObjectNode)record;
    object.set("eventSourceArn",object.remove("eventSourceARN"));
   }
   return PipelineJson.mapper().treeToValue(eventObject,com.amazonaws.services.lambda.runtime.events.SQSEvent.class);
@@ -43,12 +43,12 @@ public class InvokePilot {
     var setup=command.get("bootstrapRelease");
     var admin=io.quarkus.arc.Arc.container().instance(org.pipelineframework.orchestrator.release.HostedReleaseAdminResource.class).get();
     var token="Bearer "+System.getenv("TPF_ADMIN_TOKEN");
-    var registered=admin.register(setup.path("tenant").asText(),setup.path("pipeline").asText(),token,
-      new org.pipelineframework.orchestrator.release.dto.HostedReleaseRegisterRequest(setup.path("descriptor").asText())).await().atMost(Duration.ofSeconds(30));
-    var activated=admin.activate(setup.path("tenant").asText(),setup.path("pipeline").asText(),setup.path("release").asText(),token).await().atMost(Duration.ofSeconds(30));
+    var registered=admin.register(setup.path("tenant").asString(""),setup.path("pipeline").asString(""),token,
+      new org.pipelineframework.orchestrator.release.dto.HostedReleaseRegisterRequest(setup.path("descriptor").asString(""))).await().atMost(Duration.ofSeconds(30));
+    var activated=admin.activate(setup.path("tenant").asString(""),setup.path("pipeline").asString(""),setup.path("release").asString(""),token).await().atMost(Duration.ofSeconds(30));
     result=PipelineJson.mapper().writeValueAsString(java.util.Map.of("registeredStatus",registered.getStatus(),"activatedStatus",activated.getStatus(),"registered",registered.getEntity(),"activated",activated.getEntity()));
    } else if(command.has("diagnoseReference")) {
-    var mapper=io.quarkus.arc.Arc.container().instance(com.fasterxml.jackson.databind.ObjectMapper.class).get();
+    var mapper=io.quarkus.arc.Arc.container().instance(tools.jackson.databind.ObjectMapper.class).get();
     try {
      var reference=mapper.treeToValue(command.get("diagnoseReference"),org.pipelineframework.repository.PayloadReference.class);
      result=PipelineJson.mapper().writeValueAsString(java.util.Map.of("parsed",true,"hasOrigin",reference.connectorOrigin().isPresent()));

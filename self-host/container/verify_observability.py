@@ -77,7 +77,8 @@ def verify(tempo, prometheus, fetch=get_json):
     evidence = {"signals": [], "delivery": "verified"}
     for service, name in SPANS.items():
         query = '{ resource.service.name = "' + service + '"'
-        query += (' && name = "' + name + '" }') if name else ' && span.rpc.system = "grpc" }'
+        # Quarkus 4 enables otel.semconv-stability.opt-in=rpc, emitting rpc.system.name="grpc".
+        query += (' && name = "' + name + '" }') if name else ' && span.rpc.system.name = "grpc" }'
         result = fetch(tempo + "/api/search?" + urllib.parse.urlencode({"q": query, "limit": 100}))
         if not result.get("traces"):
             raise AssertionError(f"Missing framework span {name} from {service}")

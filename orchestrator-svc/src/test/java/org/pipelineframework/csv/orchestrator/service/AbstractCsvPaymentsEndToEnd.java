@@ -47,8 +47,8 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -79,7 +79,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 abstract class AbstractCsvPaymentsEndToEnd {
 
     private static final Logger LOG = Logger.getLogger(AbstractCsvPaymentsEndToEnd.class);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = tools.jackson.databind.json.JsonMapper.builder().build();
     private static final String AWAIT_INTERACTION_DISPATCHED = "await_interaction_dispatched";
     private static final String AWAIT_UNIT_DISPATCH_COMPLETE = "await_unit_dispatch_complete";
     private static final String AWAIT_EXECUTION_WAITING = "await_execution_waiting";
@@ -2568,7 +2568,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
             JsonNode value = sample.path("value");
             if (value.isArray() && value.size() > 1) {
                 try {
-                    if (Double.parseDouble(value.get(1).asText()) > 0D) {
+                    if (Double.parseDouble(value.get(1).asString("")) > 0D) {
                         return true;
                     }
                 } catch (NumberFormatException ignored) {
@@ -2586,7 +2586,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
                 continue;
             }
             try {
-                Double.parseDouble(value.get(1).asText());
+                Double.parseDouble(value.get(1).asString(""));
                 return true;
             } catch (NumberFormatException ignored) {
                 // Continue until a valid Prometheus sample is found.
@@ -2603,7 +2603,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
                 continue;
             }
             try {
-                total += Double.parseDouble(value.get(1).asText());
+                total += Double.parseDouble(value.get(1).asString(""));
             } catch (NumberFormatException ignored) {
                 // The assertion reports the observed total when a backend response has no numeric samples.
             }
@@ -2617,21 +2617,21 @@ abstract class AbstractCsvPaymentsEndToEnd {
         }
         if (node.isObject()) {
             if (node.path("tpfProof").asBoolean(false) && node.hasNonNull("expr")) {
-                expressions.add(node.path("expr").asText());
+                expressions.add(node.path("expr").asString(""));
             }
-            node.elements().forEachRemaining(value -> collectOperatorProofQueries(value, expressions));
+            node.values().forEach(value -> collectOperatorProofQueries(value, expressions));
         } else if (node.isArray()) {
             node.forEach(value -> collectOperatorProofQueries(value, expressions));
         }
     }
 
     private boolean containsTpfTraceSemantics(JsonNode traceDocument) {
-        List<String> spanNames = traceDocument.findValuesAsText("name");
+        List<String> spanNames = traceDocument.findValuesAsString("name");
         if (spanNames.contains("tpf.pipeline.run") || spanNames.contains("tpf.step")) {
             return true;
         }
 
-        List<String> attributeKeys = traceDocument.findValuesAsText("key");
+        List<String> attributeKeys = traceDocument.findValuesAsString("key");
         return attributeKeys.contains("tpf.pipeline")
                 || attributeKeys.contains("tpf.step")
                 || attributeKeys.contains("tpf.step.class")
@@ -2717,7 +2717,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
 
     private static void provisionGrafanaDashboard(Path dashboardPath) throws IOException, InterruptedException {
         JsonNode dashboard = OBJECT_MAPPER.readTree(Files.readString(dashboardPath));
-        com.fasterxml.jackson.databind.node.ObjectNode requestPayload = OBJECT_MAPPER.createObjectNode();
+        tools.jackson.databind.node.ObjectNode requestPayload = OBJECT_MAPPER.createObjectNode();
         requestPayload.set("dashboard", dashboard);
         requestPayload.put("overwrite", true);
         String requestBody = requestPayload.toString();
@@ -2744,12 +2744,11 @@ abstract class AbstractCsvPaymentsEndToEnd {
             return;
         }
         if (node.isObject()) {
-            if ("tpf.await.completion.admitted".equals(node.path("name").asText())) {
+            if ("tpf.await.completion.admitted".equals(node.path("name").asString(""))) {
                 spans.add(node);
             }
-            Iterator<JsonNode> values = node.elements();
-            while (values.hasNext()) {
-                collectCompletionSpans(values.next(), spans);
+            for (JsonNode value : node.values()) {
+                collectCompletionSpans(value, spans);
             }
         } else if (node.isArray()) {
             for (JsonNode value : node) {
@@ -2763,15 +2762,14 @@ abstract class AbstractCsvPaymentsEndToEnd {
             return AwaitOriginLinkState.MISSING;
         }
         if (node.isObject()) {
-            if ("tpf.await.origin.linked".equals(node.path("key").asText())) {
+            if ("tpf.await.origin.linked".equals(node.path("key").asString(""))) {
                 JsonNode value = node.path("value").path("boolValue");
                 return value.isBoolean() && value.asBoolean()
                         ? AwaitOriginLinkState.LINKED
                         : AwaitOriginLinkState.UNLINKED;
             }
-            Iterator<JsonNode> values = node.elements();
-            while (values.hasNext()) {
-                AwaitOriginLinkState state = awaitOriginLinkState(values.next());
+            for (JsonNode value : node.values()) {
+                AwaitOriginLinkState state = awaitOriginLinkState(value);
                 if (state != AwaitOriginLinkState.MISSING) {
                     return state;
                 }
@@ -2791,8 +2789,8 @@ abstract class AbstractCsvPaymentsEndToEnd {
 
     private Set<String> extractTraceIds(JsonNode searchResponse) {
         Set<String> traceIds = new HashSet<>();
-        traceIds.addAll(searchResponse.findValuesAsText("traceID"));
-        traceIds.addAll(searchResponse.findValuesAsText("traceId"));
+        traceIds.addAll(searchResponse.findValuesAsString("traceID"));
+        traceIds.addAll(searchResponse.findValuesAsString("traceId"));
         traceIds.removeIf(String::isBlank);
         return traceIds;
     }
