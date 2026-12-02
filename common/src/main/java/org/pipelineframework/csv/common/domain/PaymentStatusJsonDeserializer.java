@@ -16,89 +16,93 @@
 
 package org.pipelineframework.csv.common.domain;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.UUID;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-final class PaymentStatusJsonDeserializer extends JsonDeserializer<PaymentStatus> {
+final class PaymentStatusJsonDeserializer extends ValueDeserializer<PaymentStatus> {
 
   @Override
-  public PaymentStatus deserialize(JsonParser parser, DeserializationContext context)
-      throws IOException {
-    JsonNode node = parser.getCodec().readTree(parser);
+  public PaymentStatus deserialize(JsonParser parser, DeserializationContext context) {
+    JsonNode node = context.readTree(parser);
     if (node.hasNonNull("approved")) {
-      return toApproved(node.get("approved"), parser);
+      return toApproved(node.get("approved"), context);
     }
     if (node.hasNonNull("unapproved")) {
-      return toUnapproved(node.get("unapproved"), parser);
+      return toUnapproved(node.get("unapproved"), context);
     }
-    String type = node.path("type").asText(null);
+    String type = node.path("type").asString("");
     if ("approved".equalsIgnoreCase(type)) {
-      return toApproved(node, parser);
+      return toApproved(node, context);
     }
     if ("unapproved".equalsIgnoreCase(type) || "rejected".equalsIgnoreCase(type)) {
-      return toUnapproved(node, parser);
+      return toUnapproved(node, context);
     }
-    String status = node.path("status").asText(null);
+    String status = node.path("status").asString("");
     if ("Rejected".equalsIgnoreCase(status)) {
-      return toUnapproved(node, parser);
+      return toUnapproved(node, context);
     }
     if ("Complete".equalsIgnoreCase(status) || "Completed".equalsIgnoreCase(status)) {
-      return toApproved(node, parser);
+      return toApproved(node, context);
     }
-    if (status != null && !status.isBlank()) {
-      throw new IOException("Unsupported PaymentStatus status value: " + status);
+    if (!status.isBlank()) {
+      return context.reportInputMismatch(
+          PaymentStatus.class, "Unsupported PaymentStatus status value: %s", status);
     }
-    throw new IOException(
+    return context.reportInputMismatch(
+        PaymentStatus.class,
         "Unsupported PaymentStatus payload: unable to resolve approved/unapproved branch");
   }
 
-  private static ApprovedPaymentStatus toApproved(JsonNode node, JsonParser parser) throws IOException {
+  private static ApprovedPaymentStatus toApproved(JsonNode node, DeserializationContext context) {
     ApprovedPaymentStatus status = new ApprovedPaymentStatus();
-    populate(status, node, parser);
+    populate(status, node, context);
     return status;
   }
 
-  private static UnapprovedPaymentStatus toUnapproved(JsonNode node, JsonParser parser) throws IOException {
+  private static UnapprovedPaymentStatus toUnapproved(
+      JsonNode node, DeserializationContext context) {
     UnapprovedPaymentStatus status = new UnapprovedPaymentStatus();
-    populate(status, node, parser);
+    populate(status, node, context);
     return status;
   }
 
-  private static void populate(PaymentStatus status, JsonNode node, JsonParser parser) throws IOException {
-    status.setId(uuid(node, "id"));
+  private static void populate(
+      PaymentStatus status, JsonNode node, DeserializationContext context) {
+    status.setId(uuid(node, "id", context));
     status.setCustomerReference(text(node, "customerReference"));
     status.setReference(text(node, "reference"));
     status.setStatus(text(node, "status"));
     status.setMessage(text(node, "message"));
-    status.setFee(decimal(node, "fee"));
-    status.setConversationId(requiredUuid(node, "conversationId"));
-    status.setStatusCode(longValue(node, "statusCode"));
-    status.setPaymentRecord(paymentRecord(node, parser));
-    status.setPaymentRecordId(requiredUuid(node, "paymentRecordId"));
+    status.setFee(decimal(node, "fee", context));
+    status.setConversationId(requiredUuid(node, "conversationId", context));
+    status.setStatusCode(longValue(node, "statusCode", context));
+    status.setPaymentRecord(paymentRecord(node, context));
+    status.setPaymentRecordId(requiredUuid(node, "paymentRecordId", context));
   }
 
-  private static PaymentRecord paymentRecord(JsonNode node, JsonParser parser) throws IOException {
+  private static PaymentRecord paymentRecord(JsonNode node, DeserializationContext context) {
     JsonNode paymentRecord = node.get("paymentRecord");
     if (paymentRecord == null || paymentRecord.isNull()) {
       return null;
     }
-    return parser.getCodec().treeToValue(paymentRecord, PaymentRecord.class);
+    return context.readTreeAsValue(paymentRecord, PaymentRecord.class);
   }
 
-  private static UUID requiredUuid(JsonNode node, String fieldName) throws IOException {
-    UUID value = uuid(node, fieldName);
+  private static UUID requiredUuid(
+      JsonNode node, String fieldName, DeserializationContext context) {
+    UUID value = uuid(node, fieldName, context);
     if (value == null) {
-      throw new IOException("Required PaymentStatus field '" + fieldName + "' is missing");
+      return context.reportInputMismatch(
+          PaymentStatus.class, "Required PaymentStatus field '%s' is missing", fieldName);
     }
     return value;
   }
 
-  private static UUID uuid(JsonNode node, String fieldName) throws IOException {
+  private static UUID uuid(JsonNode node, String fieldName, DeserializationContext context) {
     String value = text(node, fieldName);
     if (value == null || value.isBlank()) {
       return null;
@@ -106,11 +110,13 @@ final class PaymentStatusJsonDeserializer extends JsonDeserializer<PaymentStatus
     try {
       return UUID.fromString(value);
     } catch (IllegalArgumentException e) {
-      throw new IOException("Invalid UUID for PaymentStatus field '" + fieldName + "': " + value, e);
+      return context.reportInputMismatch(
+          PaymentStatus.class, "Invalid UUID for PaymentStatus field '%s': %s", fieldName, value);
     }
   }
 
-  private static Long longValue(JsonNode node, String fieldName) throws IOException {
+  private static Long longValue(
+      JsonNode node, String fieldName, DeserializationContext context) {
     JsonNode value = node.get(fieldName);
     if (value == null || value.isNull()) {
       return null;
@@ -118,19 +124,20 @@ final class PaymentStatusJsonDeserializer extends JsonDeserializer<PaymentStatus
     if (value.isIntegralNumber()) {
       return value.longValue();
     }
-    String text = value.asText(null);
-    if (text == null || text.isBlank()) {
+    String text = value.asString("");
+    if (text.isBlank()) {
       return null;
     }
     try {
       return Long.parseLong(text);
     } catch (NumberFormatException e) {
-      throw new IOException(
-          "Invalid long for PaymentStatus field '" + fieldName + "': " + text, e);
+      return context.reportInputMismatch(
+          PaymentStatus.class, "Invalid long for PaymentStatus field '%s': %s", fieldName, text);
     }
   }
 
-  private static BigDecimal decimal(JsonNode node, String fieldName) throws IOException {
+  private static BigDecimal decimal(
+      JsonNode node, String fieldName, DeserializationContext context) {
     JsonNode value = node.get(fieldName);
     if (value == null || value.isNull()) {
       return null;
@@ -138,20 +145,23 @@ final class PaymentStatusJsonDeserializer extends JsonDeserializer<PaymentStatus
     if (value.isNumber()) {
       return value.decimalValue();
     }
-    String text = value.asText(null);
-    if (text == null || text.isBlank()) {
+    String text = value.asString("");
+    if (text.isBlank()) {
       return null;
     }
     try {
       return new BigDecimal(text);
     } catch (NumberFormatException e) {
-      throw new IOException(
-          "Invalid decimal for PaymentStatus field '" + fieldName + "': " + text, e);
+      return context.reportInputMismatch(
+          PaymentStatus.class,
+          "Invalid decimal for PaymentStatus field '%s': %s",
+          fieldName,
+          text);
     }
   }
 
   private static String text(JsonNode node, String fieldName) {
     JsonNode value = node.get(fieldName);
-    return value == null || value.isNull() ? null : value.asText();
+    return value == null || value.isNull() ? null : value.asString("");
   }
 }

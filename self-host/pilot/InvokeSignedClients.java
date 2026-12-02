@@ -20,13 +20,13 @@ public class InvokeSignedClients {
 
  public static void main(String[] args) throws Exception {
   new QuarkusStreamHandler();
-  var mapper=io.quarkus.arc.Arc.container().instance(com.fasterxml.jackson.databind.ObjectMapper.class).get();
+  var mapper=io.quarkus.arc.Arc.container().instance(tools.jackson.databind.ObjectMapper.class).get();
   var reader=new BufferedReader(new InputStreamReader(System.in));
   for(String line; (line=reader.readLine())!=null;) {
    var command=PipelineJson.mapper().readTree(line);
    var result=new LinkedHashMap<String,Object>();
    try {
-    String suffix=command.path("client").asText("CsvPaymentsInput");
+    String suffix=command.path("client").asString("CsvPaymentsInput");
     var type=Class.forName("org.pipelineframework.csv.service.pipeline.Process"+suffix+"RestClient");
     Object client=io.quarkus.arc.Arc.container().instance(type,RestClient.LITERAL).get();
     var method=Arrays.stream(type.getMethods()).filter(m->m.getName().equals(command.path("page").asBoolean()?"openPage":"process")).findFirst().orElseThrow();
@@ -40,8 +40,8 @@ public class InvokeSignedClients {
       try {
        start.await();
        var entity=command.path("input").deepCopy();
-       if(count>1 && entity instanceof com.fasterxml.jackson.databind.node.ObjectNode object && object.has("filepath"))
-        object.put("filepath",object.path("filepath").asText()+"-"+index);
+       if(count>1 && entity instanceof tools.jackson.databind.node.ObjectNode object && object.has("filepath"))
+        object.put("filepath",object.path("filepath").asString("")+"-"+index);
        Object[] parameters=new Object[method.getParameterCount()];
        for(int n=0;n<parameters.length;n++) {
         parameters[n]=method.getParameterTypes()[n]==String.class ? List.of("fixture-v"+index,"false","BYPASS").get(n)

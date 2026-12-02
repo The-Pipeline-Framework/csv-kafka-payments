@@ -18,8 +18,8 @@ package org.pipelineframework.csv.orchestrator.service;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -33,8 +33,8 @@ class CsvPaymentsTelemetryDashboardContractTest {
 
     @Test
     void dashboardQueriesProveCanonicalCsvJourneyObligations() throws Exception {
-        JsonNode metrics = new ObjectMapper().readTree(Files.readString(GRAFANA));
-        JsonNode tempo = new ObjectMapper().readTree(Files.readString(TEMPO));
+        JsonNode metrics = JsonMapper.builder().build().readTree(Files.readString(GRAFANA));
+        JsonNode tempo = JsonMapper.builder().build().readTree(Files.readString(TEMPO));
         List<String> metricQueries = values(metrics, "expr");
         List<String> traceQueries = values(tempo, "query");
 
@@ -52,7 +52,7 @@ class CsvPaymentsTelemetryDashboardContractTest {
 
     @Test
     void tempoProofDeclaresProfileAndRootlessAwaitDiagnostic() throws Exception {
-        JsonNode tempo = new ObjectMapper().readTree(Files.readString(TEMPO));
+        JsonNode tempo = JsonMapper.builder().build().readTree(Files.readString(TEMPO));
         List<String> traceQueries = values(tempo, "query");
         assertTrue(Files.readString(TEMPO).contains("telemetry-capable CSV Payments developer profile"));
         assertTrue(Files.readString(TEMPO).contains("self-host container profile, which intentionally disables telemetry"));
@@ -64,7 +64,7 @@ class CsvPaymentsTelemetryDashboardContractTest {
 
     @Test
     void operatorDashboardPreservesOperationalPanelsWithoutHighCardinalityDimensions() throws Exception {
-        JsonNode metrics = new ObjectMapper().readTree(Files.readString(GRAFANA));
+        JsonNode metrics = JsonMapper.builder().build().readTree(Files.readString(GRAFANA));
         List<String> metricQueries = values(metrics, "expr");
         Set<String> panelTitles = Set.copyOf(values(metrics, "title"));
 
@@ -91,9 +91,9 @@ class CsvPaymentsTelemetryDashboardContractTest {
 
     private static void collect(JsonNode node, String field, List<String> result) {
         if (node.isObject()) {
-            node.fields().forEachRemaining(entry -> {
-                if (field.equals(entry.getKey()) && entry.getValue().isTextual()) {
-                    result.add(entry.getValue().asText());
+            node.properties().forEach(entry -> {
+                if (field.equals(entry.getKey()) && entry.getValue().isString()) {
+                    result.add(entry.getValue().asString(""));
                 }
                 collect(entry.getValue(), field, result);
             });

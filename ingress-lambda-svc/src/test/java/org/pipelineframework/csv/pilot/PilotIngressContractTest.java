@@ -13,14 +13,14 @@ class PilotIngressContractTest {
             assertThat(boundaries.size()).isEqualTo(1);
             var compiled = boundaries.get(0);
             var policy = new PilotIngress().boundary(Direction.UPLOAD);
-            assertThat(policy.name()).isEqualTo(compiled.path("name").asText());
-            assertThat(policy.direction().name()).isEqualTo(compiled.path("direction").asText());
-            assertThat(policy.objectName()).isEqualTo(compiled.path("object").asText());
-            assertThat(policy.canonicalType()).isEqualTo(compiled.path("canonicalType").asText());
-            assertThat(policy.referenceField()).isEqualTo(compiled.path("referenceField").asText());
+            assertThat(policy.name()).isEqualTo(compiled.path("name").asString(""));
+            assertThat(policy.direction().name()).isEqualTo(compiled.path("direction").asString(""));
+            assertThat(policy.objectName()).isEqualTo(compiled.path("object").asString(""));
+            assertThat(policy.canonicalType()).isEqualTo(compiled.path("canonicalType").asString(""));
+            assertThat(policy.referenceField()).isEqualTo(compiled.path("referenceField").asString(""));
             assertThat(policy.maxBytes()).isEqualTo(compiled.path("maxBytes").asLong());
-            assertThat(policy.authorizationScope()).isEqualTo(compiled.path("authorizationScope").asText());
-            var contentTypes = PipelineJson.mapper().<com.fasterxml.jackson.databind.JsonNode>valueToTree(policy.contentTypes());
+            assertThat(policy.authorizationScope()).isEqualTo(compiled.path("authorizationScope").asString(""));
+            var contentTypes = PipelineJson.mapper().<tools.jackson.databind.JsonNode>valueToTree(policy.contentTypes());
             assertThat(contentTypes).isEqualTo(compiled.path("contentTypes"));
         }
     }

@@ -39,7 +39,7 @@ class CsvPaymentFileObjectMapperTest {
     var durableRestored = json.readValue(json.writeValueAsBytes(input),
         org.pipelineframework.csv.domain.CsvPaymentsInputFile.class);
     // The REST boundary uses Jackson's standard Path URI codec, unlike PipelineJson's module.
-    var restJson = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+    var restJson = tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build();
     var restoredPath = restJson.readValue(restJson.writeValueAsBytes(durableRestored.filepath()), Path.class);
     var restoredFolder = restJson.readValue(restJson.writeValueAsBytes(durableRestored.csvFolderPath()), Path.class);
     var restored = new org.pipelineframework.csv.domain.CsvPaymentsInputFile(

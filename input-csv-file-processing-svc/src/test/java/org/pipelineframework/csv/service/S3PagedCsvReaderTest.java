@@ -43,7 +43,7 @@ class S3PagedCsvReaderTest {
   void reopensEveryPageWithStableLogicalIdentityAndClosesEachSession() throws Exception {
     var fixture = new Sessions(CONTENT);
     // REST serializes Path as a URI; the virtual identity must survive that actual wire codec.
-    var json = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+    var json = tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build();
     var original = input("etag-one", CONTENT.length);
     var restoredPath = json.readValue(json.writeValueAsBytes(original.filepath()), Path.class);
     var restoredFolder = json.readValue(json.writeValueAsBytes(original.csvFolderPath()), Path.class);

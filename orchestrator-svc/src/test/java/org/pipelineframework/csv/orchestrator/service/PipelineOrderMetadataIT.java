@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.jar.JarFile;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 class PipelineOrderMetadataIT {
@@ -78,12 +78,12 @@ class PipelineOrderMetadataIT {
     }
 
     private static List<String> readOrder(InputStream stream) throws IOException {
-        JsonNode orderNode = new ObjectMapper().readTree(stream).path("order");
+        JsonNode orderNode = JsonMapper.builder().build().readTree(stream).path("order");
         assertTrue(orderNode.isArray(), "Pipeline order must be an array");
         List<String> order = new ArrayList<>();
         for (JsonNode step : orderNode) {
-            assertTrue(step.isTextual(), "Every pipeline step name must be text");
-            order.add(step.textValue());
+            assertTrue(step.isString(), "Every pipeline step name must be text");
+            order.add(step.asString(""));
         }
         return order;
     }

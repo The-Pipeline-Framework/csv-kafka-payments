@@ -26,12 +26,12 @@ for module in ingress-lambda-svc worker-lambda-svc provider-lambda-svc; do
   ./mvnw -B -ntp -f "$module/pom.xml" clean verify \
     -Dquarkus.container-image.build=false "${args[@]}"
 done
-# This is a test fixture dependency, never installed into the application Maven cache.
-# Candidate CI may materialize its own compatible BOM; use the exact previously signed
-# public native handler JAR to preserve this proof's declared host byte authority.
-export TPF_PILOT_HOST_FIXTURE_URL='https://central.sonatype.com/repository/maven-snapshots/org/pipelineframework/pipelineframework-aws-durable-coordination-host/26.10.1-SNAPSHOT/pipelineframework-aws-durable-coordination-host-26.10.1-20261015.182717-11.jar'
-export TPF_PILOT_HOST_FIXTURE_SHA256='1c6e89433cd7687c301487638cb46ce85d94a5714683b9b865eb349240e31b6b'
-python3 - <<'PY'
+# Resolve the BOM-managed native handler JAR from the active Maven cache (or honor an explicit
+# signed fixture override via TPF_PILOT_HOST_FIXTURE_URL + TPF_PILOT_HOST_FIXTURE_SHA256).
+HOST_JAR="$pilot_repo/target/pilot-published-host.jar"
+if [[ -n "${TPF_PILOT_HOST_FIXTURE_URL:-}" ]]; then
+  : "${TPF_PILOT_HOST_FIXTURE_SHA256:?TPF_PILOT_HOST_FIXTURE_SHA256 is required when TPF_PILOT_HOST_FIXTURE_URL is set}"
+  python3 - <<'PY'
 from pathlib import Path
 import hashlib, os, tempfile, urllib.request
 p=Path('target/pilot-published-host.jar')
@@ -51,9 +51,27 @@ if not p.exists():
         finally:
             temporary.unlink(missing_ok=True)
 PY
+  HOST_SHA256="$TPF_PILOT_HOST_FIXTURE_SHA256"
+else
+  rm -rf "$pilot_repo/target/pilot-host-fixture"
+  ./mvnw -B -ntp -f durable-action-lambda-svc/pom.xml \
+    dependency:copy-dependencies \
+    -DincludeGroupIds=org.pipelineframework \
+    -DincludeArtifactIds=pipelineframework-aws-durable-coordination-host \
+    -DexcludeTransitive=true \
+    -DoutputDirectory="$pilot_repo/target/pilot-host-fixture" \
+    "${args[@]}"
+  resolved_host_jars=("$pilot_repo/target/pilot-host-fixture"/pipelineframework-aws-durable-coordination-host-*.jar)
+  if [[ ${#resolved_host_jars[@]} -ne 1 || ! -f "${resolved_host_jars[0]}" ]]; then
+    echo "Expected exactly one resolved pipelineframework-aws-durable-coordination-host JAR" >&2
+    exit 1
+  fi
+  cp "${resolved_host_jars[0]}" "$HOST_JAR"
+  HOST_SHA256=$(python3 -c 'import hashlib, pathlib, sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$HOST_JAR")
+fi
 python3 self-host/pilot/run-local-proof.py --execute-workers --probe-part-limit \
-  --host-jar "$pilot_repo/target/pilot-published-host.jar" \
-  --host-sha256 "$TPF_PILOT_HOST_FIXTURE_SHA256"
+  --host-jar "$HOST_JAR" \
+  --host-sha256 "$HOST_SHA256"
 
 # Retain the compiled metadata from the variant that produced the proven ZIPs.
 mkdir -p target/pilot-local-proof/worker-variant
