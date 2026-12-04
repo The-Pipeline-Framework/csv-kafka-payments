@@ -15,7 +15,7 @@ export TPF_CSV_AWAIT_TRANSPORT="${TPF_CSV_AWAIT_TRANSPORT:-sqs}"
 TPF_CSV_PIPELINE_CONFIG_EXPLICIT="${TPF_CSV_PIPELINE_CONFIG:-}"
 case "${TPF_CSV_AWAIT_TRANSPORT}" in
   sqs)
-    TPF_CSV_PIPELINE_CONFIG_TEMPLATE="${EXAMPLE_DIR}/config/pipeline.container-sqs.yaml"
+    TPF_CSV_PIPELINE_CONFIG_TEMPLATE="${EXAMPLE_DIR}/config/pipeline.container-sqs.tpl"
     export TPF_RUNTIME_AWAIT_KAFKA_ENABLED="${TPF_RUNTIME_AWAIT_KAFKA_ENABLED:-false}"
     export TPF_RUNTIME_KAFKA_PROVIDER_ENABLED="${TPF_RUNTIME_KAFKA_PROVIDER_ENABLED:-false}"
     export TPF_RUNTIME_AWAIT_KAFKA_RESPONSE_OPTS="${TPF_RUNTIME_AWAIT_KAFKA_RESPONSE_OPTS:-}"
@@ -26,7 +26,7 @@ case "${TPF_CSV_AWAIT_TRANSPORT}" in
     export TPF_COORDINATOR_AWAIT_SQS_POLLER_ENABLED="${TPF_COORDINATOR_AWAIT_SQS_POLLER_ENABLED:-false}"
     ;;
   kafka)
-    TPF_CSV_PIPELINE_CONFIG_TEMPLATE="${EXAMPLE_DIR}/config/pipeline.yaml"
+    TPF_CSV_PIPELINE_CONFIG_TEMPLATE="${EXAMPLE_DIR}/config/pipeline.tpl"
     export TPF_KAFKA_PORT="${TPF_KAFKA_PORT:-9093}"
     export TPF_KAFKA_BOOTSTRAP_SERVERS="${TPF_KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}"
     export TPF_RUNTIME_AWAIT_KAFKA_ENABLED="${TPF_RUNTIME_AWAIT_KAFKA_ENABLED:-false}"
@@ -225,12 +225,16 @@ generate_container_pipeline_config() {
   else
     source_pipeline_config="${TPF_CSV_PIPELINE_CONFIG_TEMPLATE}"
   fi
-  export TPF_CSV_PIPELINE_CONFIG="${TPF_RUN_DIR}/pipeline.container-${TPF_CSV_AWAIT_TRANSPORT}.yaml"
+  local config_ext="tpl"
+  if [[ "${source_pipeline_config}" == *.yaml || "${source_pipeline_config}" == *.yml ]]; then
+    config_ext="yaml"
+  fi
+  export TPF_CSV_PIPELINE_CONFIG="${TPF_RUN_DIR}/pipeline.container-${TPF_CSV_AWAIT_TRANSPORT}.${config_ext}"
   if [[ ! -e "${TPF_CSV_PIPELINE_CONFIG}" || ! "${source_pipeline_config}" -ef "${TPF_CSV_PIPELINE_CONFIG}" ]]; then
     cp "${source_pipeline_config}" "${TPF_CSV_PIPELINE_CONFIG}"
   fi
   TPF_CONTAINER_OBJECT_ROOT="${TPF_INPUT_DIR}" \
-    perl -0pi -e 's#root: \.\./input-csv-file-processing-svc/csv#root: $ENV{TPF_CONTAINER_OBJECT_ROOT}#g' \
+    perl -0pi -e 's#root(\s*=\s*")\.\./input-csv-file-processing-svc/csv"#root$1$ENV{TPF_CONTAINER_OBJECT_ROOT}"#g; s#root: \.\./input-csv-file-processing-svc/csv#root: $ENV{TPF_CONTAINER_OBJECT_ROOT}#g' \
     "${TPF_CSV_PIPELINE_CONFIG}"
 }
 

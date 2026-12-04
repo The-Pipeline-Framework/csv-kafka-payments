@@ -35,7 +35,7 @@ elif [[ -n "${MAVEN_ARGS:-}" ]]; then
   fi
 fi
 
-export PIPELINE_CONFIG="$ROOT_DIR/config/pipeline.container-sqs.yaml"
+export PIPELINE_CONFIG="$ROOT_DIR/config/pipeline.container-sqs.tpl"
 export PIPELINE_TRANSPORT=REST
 "$ROOT_DIR/build-pipeline-runtime.sh" \
   -pl common,payments-processing-svc \

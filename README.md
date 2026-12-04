@@ -228,7 +228,7 @@ The modular image helpers select the strict modular mapping:
 | [terraform](terraform) | Infrastructure configuration |
 
 The application uses Quarkus, Mutiny, gRPC, Kafka, OpenCSV, MapStruct and Lombok. Tests use
-JUnit 5, Mockito and Testcontainers. Protobufs are generated from `config/pipeline.yaml` during
+JUnit 5, Mockito and Testcontainers. Protobufs are generated from `config/pipeline.tpl` during
 `generate-sources` and placed in `common/target/generated-sources/proto`.
 
 ## Configuration
@@ -238,7 +238,7 @@ layouts. The self-hosted Compose stack has its own ports and deployment override
 
 | Configuration | Purpose |
 | --- | --- |
-| [config/pipeline.yaml](config/pipeline.yaml) | Types, steps, paging, Await transport and persistence aspects |
+| [config/pipeline.tpl](config/pipeline.tpl) | Types, steps, paging, Await transport and persistence plugins |
 | `config/pipeline.runtime.yaml` | Active runtime placement, applied by the layout helpers |
 | [config/runtime-mapping](config/runtime-mapping) | Modular, grouped and monolith mappings |
 | [orchestrator properties](orchestrator-svc/src/main/resources/application.properties) | Admission, retry, concurrency, clients and telemetry |

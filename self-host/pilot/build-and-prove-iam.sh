@@ -114,7 +114,7 @@ cp ingress-lambda-svc/target/function.zip target/pilot-local-proof/worker-varian
   -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport=REST \
   -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=AWS_DURABLE \
   -Dtpf.build.function.http-bridge=false -Dtpf.build.lambda.scope=compile \
-  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.yaml" \
+  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.tpl" \
   -Dquarkus.container-image.build=false "${args[@]}"
 ./mvnw -B -ntp -f durable-action-lambda-svc/pom.xml verify \
   -Dquarkus.container-image.build=false "${args[@]}" "$binding"
@@ -124,7 +124,7 @@ cp ingress-lambda-svc/target/function.zip target/pilot-local-proof/worker-varian
   -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport=REST \
   -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=NATIVE \
   -Dtpf.build.function.http-bridge=true -Dtpf.build.lambda.scope=compile \
-  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.yaml" \
+  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.tpl" \
   -Dquarkus.container-image.build=false "${args[@]}"
 ./mvnw -B -ntp -f ingress-lambda-svc/pom.xml verify \
   -Dquarkus.container-image.build=false "${args[@]}" "$binding"
