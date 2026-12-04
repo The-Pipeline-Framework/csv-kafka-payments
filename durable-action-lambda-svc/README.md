@@ -11,7 +11,7 @@ handlers cannot share one function artifact.
 Build with JDK 21 and the repository-local Maven cache:
 
 ```sh
-export PIPELINE_CONFIG="$PWD/config/pipeline.pilot.yaml" PIPELINE_TRANSPORT=REST
+export PIPELINE_CONFIG="$PWD/config/pipeline.pilot.tpl" PIPELINE_TRANSPORT=REST
 ./build-pipeline-runtime.sh \
   -pl common,payments-processing-svc,pipeline-runtime-svc,orchestrator-svc \
   -DskipTests -DskipITs=true \

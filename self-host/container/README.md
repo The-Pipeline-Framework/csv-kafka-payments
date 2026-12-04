@@ -81,7 +81,7 @@ The script:
 
 Admission profiles require a successful execution, exactly the generated CSV IDs once each in the output,
 completed durable await coverage for every CSV ID in that execution, and admission reservations drained
-without exceeding capacity. The await idempotency fields in `pipeline.yaml` identify each payment by `csvId`;
+without exceeding capacity. The await idempotency fields in `pipeline.tpl` identify each payment by `csvId`;
 item positions can restart per page or change on retry. Retained terminal interactions from retries are
 reported separately, rather than required to equal the input record count. Pending interactions, missing
 completed IDs, and unexpected IDs still fail. Projected durable evidence and its summary are saved as

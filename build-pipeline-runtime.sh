@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CSV_DIR="$ROOT_DIR"
 ACTIVE_MAPPING="$CSV_DIR/config/pipeline.runtime.yaml"
-ACTIVE_PIPELINE_CONFIG="$CSV_DIR/config/pipeline.yaml"
+ACTIVE_PIPELINE_CONFIG="$CSV_DIR/config/pipeline.tpl"
 ACTIVE_PIPELINE_IDL="$CSV_DIR/config/pipeline.idl.json"
 PIPELINE_RUNTIME_MAPPING="$CSV_DIR/config/runtime-mapping/pipeline-runtime.yaml"
 MVN_BIN="${MVN_BIN:-$ROOT_DIR/mvnw}"
@@ -26,6 +26,7 @@ if [[ -f "$ACTIVE_MAPPING" ]]; then
   cp "$ACTIVE_MAPPING" "$backup_file"
 fi
 pipeline_config_backup_file=""
+pipeline_config_override_args=()
 if [[ -n "${PIPELINE_CONFIG:-}" ]]; then
   if [[ ! -f "${PIPELINE_CONFIG}" ]]; then
     echo "Pipeline config file not found: ${PIPELINE_CONFIG}" >&2
@@ -33,7 +34,12 @@ if [[ -n "${PIPELINE_CONFIG:-}" ]]; then
   fi
   active_pipeline_config_real="$(cd "$(dirname "$ACTIVE_PIPELINE_CONFIG")" && pwd -P)/$(basename "$ACTIVE_PIPELINE_CONFIG")"
   pipeline_config_real="$(cd "$(dirname "$PIPELINE_CONFIG")" && pwd -P)/$(basename "$PIPELINE_CONFIG")"
-  if [[ "$pipeline_config_real" != "$active_pipeline_config_real" ]]; then
+  if [[ "$pipeline_config_real" == *.yaml || "$pipeline_config_real" == *.yml ]]; then
+    pipeline_config_override_args=(
+      "-Dpipeline.configArg=-Apipeline.config=$pipeline_config_real"
+      "-Dpipeline.protoConfigArg=--config=$pipeline_config_real"
+    )
+  elif [[ "$pipeline_config_real" != "$active_pipeline_config_real" ]]; then
     if [[ -f "$ACTIVE_PIPELINE_CONFIG" ]]; then
       pipeline_config_backup_file="$(mktemp "${TMPDIR:-/tmp}/pipeline-config.XXXXXX")"
       cp "$ACTIVE_PIPELINE_CONFIG" "$pipeline_config_backup_file"
@@ -59,10 +65,14 @@ cp "$PIPELINE_RUNTIME_MAPPING" "$ACTIVE_MAPPING"
 if [[ -n "${PIPELINE_CONFIG:-}" ]]; then
   active_pipeline_config_real="$(cd "$(dirname "$ACTIVE_PIPELINE_CONFIG")" && pwd -P)/$(basename "$ACTIVE_PIPELINE_CONFIG")"
   pipeline_config_real="$(cd "$(dirname "$PIPELINE_CONFIG")" && pwd -P)/$(basename "$PIPELINE_CONFIG")"
-  if [[ "$pipeline_config_real" != "$active_pipeline_config_real" ]]; then
-    cp "$PIPELINE_CONFIG" "$ACTIVE_PIPELINE_CONFIG"
+  if [[ "$pipeline_config_real" == *.yaml || "$pipeline_config_real" == *.yml ]]; then
+    export PIPELINE_CONFIG="$pipeline_config_real"
+  else
+    if [[ "$pipeline_config_real" != "$active_pipeline_config_real" ]]; then
+      cp "$PIPELINE_CONFIG" "$ACTIVE_PIPELINE_CONFIG"
+    fi
+    export PIPELINE_CONFIG="$ACTIVE_PIPELINE_CONFIG"
   fi
-  export PIPELINE_CONFIG="$ACTIVE_PIPELINE_CONFIG"
 fi
 PIPELINE_TRANSPORT="${PIPELINE_TRANSPORT:-GRPC}"
 
@@ -95,7 +105,7 @@ done
 # Quarkus workspace discovery requires the canonical pom.xml reactor. Using an alternate
 # top-level POM causes the aggregating application parent and its modules to be loaded twice.
 if [[ "$caller_selected_projects" == "true" ]]; then
-  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
+  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${pipeline_config_override_args[@]}" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
 else
-  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${default_project_selection[@]}" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
+  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${default_project_selection[@]}" "${pipeline_config_override_args[@]}" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
 fi

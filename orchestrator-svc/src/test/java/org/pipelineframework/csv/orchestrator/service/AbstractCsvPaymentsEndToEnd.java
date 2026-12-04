@@ -58,6 +58,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.pipelineframework.config.pipeline.PipelineJson;
+import org.pipelineframework.tpl.TplCompilerFrontend;
 import org.pipelineframework.telemetry.*;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.BindMode;
@@ -1710,7 +1711,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
     private static Path writeE2ePipelineConfig() throws IOException {
         Path config = Paths.get(TEST_E2E_DIR, "pipeline-e2e.yaml");
         Path canonical = Paths.get(System.getProperty("user.dir"))
-                .resolve("../config/pipeline.yaml")
+                .resolve("../config/pipeline.tpl")
                 .normalize()
                 .toAbsolutePath();
         String root = Paths.get(TEST_E2E_DIR).toAbsolutePath().normalize().toString();
@@ -1734,6 +1735,9 @@ abstract class AbstractCsvPaymentsEndToEnd {
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> loadYamlMap(Path path) throws IOException {
+        if (TplCompilerFrontend.isTplPath(path)) {
+            return TplCompilerFrontend.compile(path, path.getParent()).document();
+        }
         Object loaded;
         try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             loaded = new Yaml().load(reader);

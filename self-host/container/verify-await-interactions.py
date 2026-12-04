@@ -33,7 +33,7 @@ def verify_interactions(snapshot, flow_log, tenant_id, expected_count):
             raise ValueError(f"Invalid or duplicate interaction ID: {interaction_id}")
         interaction_ids.add(interaction_id)
         steps.add(row["step_id"]["S"])
-        # pipeline.yaml defines csvId in the await idempotency fields. Generated
+        # pipeline.tpl defines csvId in the await idempotency fields. Generated
         # fixture IDs are 1..N; unlike item_index they do not reset per page or
         # depend on parallel arrival order during retries.
         matches = re.findall(r":csvId=([0-9]+):recipient=", row["idempotency_key"]["S"])
