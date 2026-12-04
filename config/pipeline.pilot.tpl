@@ -14,8 +14,6 @@ java org.pipelineframework.csv.service
 java org.pipelineframework.csv.common.mapper
   bind CsvPaymentFileObjectMapper
   bind CsvPaymentOutputPublishMapper
-  bind CsvPaymentsInputFileGrpcMapper
-  bind PaymentOutputGrpcMapper
   bind PaymentRecordRepresentationMapper
   bind PaymentOutputPersistenceMapper
 
@@ -144,8 +142,7 @@ java org.pipelineframework.csv.domain
 
 pipeline of PaymentOutput*: main
   from csv-payment-files via CsvPaymentFileObjectMapper
-  process CsvPaymentsInputFile using ProcessCsvPaymentsInputService via CsvPaymentsInputFileGrpcMapper (paging = (maxRecords = 1000))
-    as "Process Csv Payments Input"
+  processCsvPaymentsInput CsvPaymentsInputFile (paging = (maxRecords = 1000))
     await (
       operationOutput = (type = PaymentRecord, java = org.pipelineframework.csv.common.domain.PaymentRecord),
       timeout         = 5m,
@@ -159,11 +156,7 @@ pipeline of PaymentOutput*: main
   match PaymentStatus* to PaymentOutputBranch*
     approved of ApprovedPaymentOutput:
       process ApprovedPaymentStatus
-        as "Process Approved Payment Status"
     unapproved of UnapprovedPaymentOutput:
       process UnapprovedPaymentStatus
-        as "Process Unapproved Payment Status"
-  finalize PaymentOutputBranch* using ProcessFinalizePaymentOutputService (outboundMapper = PaymentOutputGrpcMapper)
-    as "Finalize Payment Output"
-    terminal
+  finalize PaymentOutputBranch* terminal
   to csv-payment-output-files via CsvPaymentOutputPublishMapper

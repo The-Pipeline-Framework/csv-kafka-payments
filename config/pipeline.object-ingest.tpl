@@ -10,8 +10,6 @@ java org.pipelineframework.csv.service
 java org.pipelineframework.csv.common.mapper
   bind CsvPaymentFileObjectMapper
   bind CsvPaymentOutputPublishMapper
-  bind CsvPaymentsInputFileGrpcMapper
-  bind PaymentOutputGrpcMapper
   bind PaymentRecordRepresentationMapper
   bind PaymentOutputPersistenceMapper
 
@@ -39,6 +37,16 @@ java org.pipelineframework.csv.domain
   record CsvPaymentsInputFile
     filepath:      path
     csvFolderPath: path
+
+  record PaymentRecord
+    id:                       uuid
+    csvId:                    string
+    recipient:                string
+    amount:                   decimal
+    currency:                 currency
+    csvPaymentsInputFilePath: path
+    mapping persistence to org.pipelineframework.csv.common.domain.PaymentRecord via PaymentRecordRepresentationMapper
+    mapping opencsv     to org.pipelineframework.csv.common.domain.PaymentRecord via PaymentRecordRepresentationMapper
 
   record ApprovedPaymentStatus
     reference:       string
@@ -105,21 +113,10 @@ java org.pipelineframework.csv.domain
     approved:   ApprovedPaymentOutput
     unapproved: UnapprovedPaymentOutput
 
-java org.pipelineframework.csv.domain
-  record PaymentRecord
-    id:                       uuid
-    csvId:                    string
-    recipient:                string
-    amount:                   decimal
-    currency:                 currency
-    csvPaymentsInputFilePath: path
-    mapping persistence to org.pipelineframework.csv.common.domain.PaymentRecord via PaymentRecordRepresentationMapper
-    mapping opencsv     to org.pipelineframework.csv.common.domain.PaymentRecord via PaymentRecordRepresentationMapper
 
 pipeline of PaymentOutput*: main
   from csv-payment-files via CsvPaymentFileObjectMapper
-  process CsvPaymentsInputFile using ProcessCsvPaymentsInputService via CsvPaymentsInputFileGrpcMapper and persistence
-    as "Process Csv Payments Input"
+  processCsvPaymentsInput CsvPaymentsInputFile and persistence
     await PaymentRecord (
       timeout     = 5m,
       idempotency = [csvPaymentsInputFilePath, csvId, recipient, amount, currency],
@@ -133,11 +130,7 @@ pipeline of PaymentOutput*: main
   match PaymentStatus* to PaymentOutputBranch*
     approved of ApprovedPaymentOutput:
       process ApprovedPaymentStatus
-        as "Process Approved Payment Status"
     unapproved of UnapprovedPaymentOutput:
       process UnapprovedPaymentStatus
-        as "Process Unapproved Payment Status"
-  finalize PaymentOutputBranch* using ProcessFinalizePaymentOutputService (outboundMapper = PaymentOutputGrpcMapper) and persistence
-    as "Finalize Payment Output"
-    terminal
+  finalize PaymentOutputBranch* and persistence terminal
   to csv-payment-output-files via CsvPaymentOutputPublishMapper

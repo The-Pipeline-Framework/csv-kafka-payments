@@ -31,16 +31,16 @@ class CsvPaymentsAwaitPersistenceScopeTest {
                 pipelineTpl.contains("ProcessFolderService"),
                 "Default persistence should not target the legacy folder ingestion step");
         assertTrue(
-                pipelineTpl.contains("and persistence (paging = (maxRecords = 1000))\n    as \"Process Csv Payments Input\""),
+                pipelineTpl.contains("processCsvPaymentsInput CsvPaymentsInputFile and persistence (paging = (maxRecords = 1000))"),
                 "Persistence should include the CSV parsing step");
         assertTrue(
-                pipelineTpl.contains("and persistence\n    as \"Finalize Payment Output\""),
+                pipelineTpl.contains("finalize PaymentOutputBranch* and persistence terminal"),
                 "Persistence should include the finalize payment output step");
         assertTrue(
-                pipelineTpl.contains("as \"Process Approved Payment Status\""),
+                pipelineTpl.contains("process ApprovedPaymentStatus"),
                 "Pipeline should declare the approved branch processing step");
         assertTrue(
-                pipelineTpl.contains("as \"Process Unapproved Payment Status\""),
+                pipelineTpl.contains("process UnapprovedPaymentStatus"),
                 "Pipeline should declare the unapproved branch processing step");
         assertFalse(
                 pipelineTpl.contains("process ApprovedPaymentStatus and persistence"),
