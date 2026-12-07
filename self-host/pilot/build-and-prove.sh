@@ -13,7 +13,7 @@ for argument in "${args[@]}"; do
   [[ "$argument" != -Dmaven.repo.local=* ]] || has_cache=true
 done
 if [[ "$has_cache" == false ]]; then args+=("-Dmaven.repo.local=$pilot_repo/.m2/repository"); fi
-export PIPELINE_CONFIG="$pilot_repo/config/pipeline.pilot.yaml" PIPELINE_TRANSPORT=REST
+export PIPELINE_CONFIG="$pilot_repo/config/pipeline.pilot.tpl" PIPELINE_TRANSPORT=REST
 ./build-pipeline-runtime.sh \
   -pl common,payments-processing-svc,pipeline-runtime-svc,orchestrator-svc \
   -DskipTests -DskipITs=true -Dtpf.build.platform=FUNCTION \

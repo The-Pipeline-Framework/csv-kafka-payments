@@ -108,8 +108,8 @@
         <argLine />
         <surefireArgLine />
         <pipeline.generatedSourcesArg />
-        <pipeline.configArg>-Apipeline.config=${project.parent.basedir}/config/pipeline.yaml</pipeline.configArg>
-        <pipeline.protoConfigArg>--config=${project.parent.basedir}/config/pipeline.yaml</pipeline.protoConfigArg>
+        <pipeline.configArg>-Apipeline.config=${project.parent.basedir}/config/pipeline.tpl</pipeline.configArg>
+        <pipeline.protoConfigArg>--config=${project.parent.basedir}/config/pipeline.tpl</pipeline.protoConfigArg>
         <pipeline.moduleArg>-Apipeline.module=${project.artifactId}</pipeline.moduleArg>
         <protobuf.descriptor.fileArg />
         <pipeline.parallelism>PARALLEL</pipeline.parallelism>

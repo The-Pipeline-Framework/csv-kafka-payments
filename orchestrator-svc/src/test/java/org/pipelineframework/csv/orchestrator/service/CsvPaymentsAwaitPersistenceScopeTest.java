@@ -20,45 +20,49 @@ class CsvPaymentsAwaitPersistenceScopeTest {
 
     @Test
     void persistenceAspectTargetsConcreteServiceSteps() throws IOException {
-        String pipelineYaml = Files.readString(resolveConfigPath("pipeline.yaml"));
-        assertFalse(pipelineYaml.contains("CsvFolder:"),
+        String pipelineTpl = Files.readString(resolveConfigPath("pipeline.tpl"));
+        assertFalse(pipelineTpl.contains("record CsvFolder"),
                 "Default object-ingest pipeline must not retain the removed folder-admission type");
 
-        assertTrue(pipelineYaml.contains("aspects:\n  persistence:"), "Expected persistence aspect in pipeline.yaml");
-        assertTrue(pipelineYaml.contains("scope: STEPS"), "Persistence should be scoped to selected steps");
+        assertTrue(
+                pipelineTpl.contains("plugin persistence = org.pipelineframework.plugin.persistence.PersistenceService"),
+                "Expected persistence plugin in pipeline.tpl");
         assertFalse(
-                pipelineYaml.contains("- ProcessFolderService"),
+                pipelineTpl.contains("ProcessFolderService"),
                 "Default persistence should not target the legacy folder ingestion step");
         assertTrue(
-                pipelineYaml.contains("targetSteps: [ProcessCsvPaymentsInput, FinalizePaymentOutput]"),
+                pipelineTpl.contains("processCsvPaymentsInput CsvPaymentsInputFile and persistence (paging = (maxRecords = 1000))"),
                 "Persistence should include the CSV parsing step");
         assertTrue(
-                pipelineYaml.contains("name: Process Approved Payment Status"),
+                pipelineTpl.contains("finalize PaymentOutputBranch* and persistence terminal"),
+                "Persistence should include the finalize payment output step");
+        assertTrue(
+                pipelineTpl.contains("process ApprovedPaymentStatus"),
                 "Pipeline should declare the approved branch processing step");
         assertTrue(
-                pipelineYaml.contains("name: Process Unapproved Payment Status"),
+                pipelineTpl.contains("process UnapprovedPaymentStatus"),
                 "Pipeline should declare the unapproved branch processing step");
         assertFalse(
-                pipelineYaml.contains("- ProcessApprovedPaymentStatus"),
+                pipelineTpl.contains("process ApprovedPaymentStatus and persistence"),
                 "Persistence should not target the approved branch projection step");
         assertFalse(
-                pipelineYaml.contains("- ProcessUnapprovedPaymentStatus"),
+                pipelineTpl.contains("process UnapprovedPaymentStatus and persistence"),
                 "Persistence should not target the unapproved branch projection step");
         assertFalse(
-                pipelineYaml.contains("- ProcessCsvPaymentsOutputFileService"),
+                pipelineTpl.contains("ProcessCsvPaymentsOutputFileService"),
                 "Default persistence should not target the legacy output-file step");
         assertTrue(
-                Pattern.compile("(?m)^\\s*input\\s*:\\s*\\R\\s*from\\s*:\\s*csv-payment-files\\s*$")
-                        .matcher(pipelineYaml)
+                Pattern.compile("(?m)^\\s*from\\s+csv-payment-files\\b")
+                        .matcher(pipelineTpl)
                         .find(),
                 "Default pipeline should use object ingest");
         assertTrue(
-                Pattern.compile("(?m)^\\s*output\\s*:\\s*\\R\\s*to\\s*:\\s*csv-payment-output-files\\s*$")
-                        .matcher(pipelineYaml)
+                Pattern.compile("(?m)^\\s*to\\s+csv-payment-output-files\\b")
+                        .matcher(pipelineTpl)
                         .find(),
                 "Default pipeline should use object publish");
         assertFalse(
-                pipelineYaml.contains("kind: await"),
+                pipelineTpl.contains("kind: await"),
                 "Default pipeline must not retain the removed standalone Await syntax");
     }
 
