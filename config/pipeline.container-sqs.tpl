@@ -119,7 +119,8 @@ java org.pipelineframework.csv.domain
 pipeline of PaymentOutput*: main
   from csv-payment-files via CsvPaymentFileObjectMapper
   processCsvPaymentsInput CsvPaymentsInputFile and persistence (paging = (maxRecords = 1000))
-    await PaymentRecord (
+    await (
+      operationOutput = (type = PaymentRecord, java = org.pipelineframework.csv.common.domain.PaymentRecord),
       timeout     = 5m,
       idempotency = [csvPaymentsInputFilePath, csvId, recipient, amount, currency],
       correlation = signedResumeToken,
