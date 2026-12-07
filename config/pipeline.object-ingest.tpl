@@ -116,7 +116,7 @@ java org.pipelineframework.csv.domain
 
 pipeline of PaymentOutput*: main
   from csv-payment-files via CsvPaymentFileObjectMapper
-  processCsvPaymentsInput CsvPaymentsInputFile and persistence
+  processCsvPaymentsInput CsvPaymentsInputFile and persistence as "Process Csv Payments Input"
     await (
       operationOutput = (type = PaymentRecord, java = org.pipelineframework.csv.common.domain.PaymentRecord),
       timeout     = 5m,
