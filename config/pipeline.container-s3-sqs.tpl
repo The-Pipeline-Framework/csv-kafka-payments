@@ -141,8 +141,8 @@ pipeline of PaymentOutput*: main
     )
   match PaymentStatus* to PaymentOutputBranch*
     approved of ApprovedPaymentOutput:
-      process ApprovedPaymentStatus
+      process ApprovedPaymentStatus as "Process Approved Payment Status"
     unapproved of UnapprovedPaymentOutput:
-      process UnapprovedPaymentStatus
+      process UnapprovedPaymentStatus as "Process Unapproved Payment Status"
   finalize PaymentOutputBranch* and persistence terminal
   to csv-payment-output-files via CsvPaymentOutputPublishMapper

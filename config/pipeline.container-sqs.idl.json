@@ -918,16 +918,16 @@
     }
   },
   "steps" : [ {
-    "name" : "Csv Payments Input",
+    "name" : "Process Csv Payments Input",
     "inputTypeName" : "CsvPaymentsInputFile",
     "outputTypeName" : "PaymentStatus",
     "operationOutputTypeName" : "PaymentRecord"
   }, {
-    "name" : "Approved Payment Status",
+    "name" : "Process Approved Payment Status",
     "inputTypeName" : "ApprovedPaymentStatus",
     "outputTypeName" : "ApprovedPaymentOutput"
   }, {
-    "name" : "Unapproved Payment Status",
+    "name" : "Process Unapproved Payment Status",
     "inputTypeName" : "UnapprovedPaymentStatus",
     "outputTypeName" : "UnapprovedPaymentOutput"
   }, {
