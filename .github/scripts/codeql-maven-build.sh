@@ -24,9 +24,12 @@ PIPELINE_CONFIG="$PWD/config/pipeline.container-sqs.tpl" PIPELINE_TRANSPORT=REST
   -Dtpf.build.transport=REST -Dtpf.build.lambda.scope=compile
 
 # Build the native Durable variant before compiling its standalone test sources.
-./build-pipeline-runtime.sh -pl common,payments-processing-svc,pipeline-runtime-svc,orchestrator-svc \
-  -DskipTests -DskipITs=true -Dquarkus.container-image.build=false \
-  -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=AWS_DURABLE \
-  -Dtpf.build.lambda.scope=compile -Dtpf.await.kafka.reactive-messaging.enabled=false \
-  -Dcsv-payments.payment-provider.enabled=false -Dcsv-payments.payment-provider-sqs.enabled=true
-"${maven[@]}" -f durable-action-lambda-svc/pom.xml clean test-compile
+(
+  export PIPELINE_CONFIG="$PWD/config/pipeline.pilot.tpl" PIPELINE_TRANSPORT=REST
+  ./build-pipeline-runtime.sh -pl common,payments-processing-svc,pipeline-runtime-svc,orchestrator-svc \
+    -DskipTests -DskipITs=true -Dquarkus.container-image.build=false \
+    -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=AWS_DURABLE \
+    -Dtpf.build.lambda.scope=compile -Dtpf.await.kafka.reactive-messaging.enabled=false \
+    -Dcsv-payments.payment-provider.enabled=false -Dcsv-payments.payment-provider-sqs.enabled=true
+  "${maven[@]}" -f durable-action-lambda-svc/pom.xml clean test-compile
+)
