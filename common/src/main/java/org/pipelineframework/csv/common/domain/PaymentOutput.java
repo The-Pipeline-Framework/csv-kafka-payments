@@ -16,9 +16,9 @@
 
 package org.pipelineframework.csv.common.domain;
 
-import jakarta.persistence.Entity;
 import lombok.NoArgsConstructor;
+import org.pipelineframework.persistence.annotation.SnapshotTable;
 
-@Entity
+@SnapshotTable("paymentoutput")
 @NoArgsConstructor
 public class PaymentOutput extends AbstractPaymentOutput {}

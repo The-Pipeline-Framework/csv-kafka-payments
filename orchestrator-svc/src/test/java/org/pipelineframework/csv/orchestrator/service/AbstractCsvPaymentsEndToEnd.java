@@ -1578,7 +1578,7 @@ abstract class AbstractCsvPaymentsEndToEnd {
     /**
      * Configure the given ProcessBuilder's environment for running the orchestrator in a monolith layout.
      *
-     * Sets up local pipeline transport, keystore/truststore paths, Hibernate and datasource settings pointing
+     * Sets up local pipeline transport, keystore/truststore paths, persistence and datasource settings pointing
      * to the test PostgreSQL container, a persistence provider, and gRPC client host/port entries that route
      * all internal service endpoints to the local orchestrator port.
      *
@@ -1615,10 +1615,8 @@ abstract class AbstractCsvPaymentsEndToEnd {
         pb.environment()
                 .put(
                         "PERSISTENCE_PROVIDER_CLASS",
-                        "org.pipelineframework.plugin.persistence.provider.ReactivePanachePersistenceProvider");
-        pb.environment().put("QUARKUS_HIBERNATE_ORM_BLOCKING", "false");
-        pb.environment().put("QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY", "drop-and-create");
-        pb.environment().put("QUARKUS_HIBERNATE_ORM_PACKAGES", "org.pipelineframework.csv.common.domain");
+                        "org.pipelineframework.plugin.persistence.provider.ReactiveSqlPersistenceProvider");
+        pb.environment().put("PERSISTENCE_SCHEMA_AUTO_CREATE", "true");
         pb.environment().put("QUARKUS_DATASOURCE_USERNAME", postgres.getUsername());
         pb.environment().put("QUARKUS_DATASOURCE_PASSWORD", postgres.getPassword());
 

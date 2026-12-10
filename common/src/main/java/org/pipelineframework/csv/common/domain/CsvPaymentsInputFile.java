@@ -18,7 +18,6 @@ package org.pipelineframework.csv.common.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.opencsv.bean.HeaderColumnNameMappingStrategy;
-import jakarta.persistence.Entity;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import lombok.Getter;
@@ -27,7 +26,6 @@ import lombok.NonNull;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Entity
 @Getter
 @Setter
 @Accessors(chain = true)

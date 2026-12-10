@@ -16,10 +16,8 @@
 
 package org.pipelineframework.csv.common.domain;
 
-import jakarta.persistence.MappedSuperclass;
 import lombok.NoArgsConstructor;
 
-@MappedSuperclass
 @NoArgsConstructor
 public abstract sealed class PaymentOutputBranch extends AbstractPaymentOutput
     permits ApprovedPaymentOutput, UnapprovedPaymentOutput {}
