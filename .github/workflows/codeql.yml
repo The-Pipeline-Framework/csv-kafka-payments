@@ -4,8 +4,9 @@
     "permissions":
       "contents": "read"
       "security-events": "write"
-    "uses": "The-Pipeline-Framework/pipelineframework/.github/workflows/codeql.yml@de98bc091a50c2d5db79792beb1e8e7d972a33c8"
+    "uses": "The-Pipeline-Framework/pipelineframework/.github/workflows/codeql.yml@2d0dfd381c744d47be8460d88fbd7f0dc4e900f8"
     "with":
+      "maven-build-script": true
       "targets": "[{\"build-mode\":\"none\",\"language\":\"actions\"},{\"build-mode\":\"manual\",\"java-version\":\"21\",\"language\":\"java-kotlin\",\"maven-root\":\".\"},{\"build-mode\":\"none\",\"language\":\"javascript-typescript\"},{\"build-mode\":\"none\",\"language\":\"python\"}]"
 "name": "CodeQL"
 "on":
@@ -18,3 +19,4 @@
   "schedule":
   - "cron": "52 4 * * 2"
   "workflow_dispatch": {}
+"permissions": {}
