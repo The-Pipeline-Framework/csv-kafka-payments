@@ -16,9 +16,7 @@
 
 package org.pipelineframework.csv.common.domain;
 
-import jakarta.persistence.Entity;
 import lombok.NoArgsConstructor;
 
-@Entity
 @NoArgsConstructor
 public final class UnapprovedPaymentStatus extends PaymentStatus {}

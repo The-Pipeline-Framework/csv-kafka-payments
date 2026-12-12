@@ -3,7 +3,7 @@ package org.pipelineframework.csv.common.mapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.pipelineframework.mapper.Mapper;
 
-/** Maps canonical terminal output to the JPA/OpenCSV representation that owns its persistence id. */
+/** Maps canonical terminal output to the SQL snapshot / OpenCSV representation that owns its persistence id. */
 @ApplicationScoped
 public class PaymentOutputPersistenceMapper
     implements Mapper<org.pipelineframework.csv.domain.PaymentOutput,
@@ -39,6 +39,7 @@ public class PaymentOutputPersistenceMapper
     representation.setStatus(domain.status());
     representation.setMessage(domain.message());
     representation.setFee(domain.fee());
+    representation.useStablePaymentOutputId();
     return representation;
   }
 }

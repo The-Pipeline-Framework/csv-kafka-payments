@@ -17,28 +17,20 @@
 package org.pipelineframework.csv.common.domain;
 
 import java.util.UUID;
-import jakarta.persistence.Column;
-import jakarta.persistence.Id;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Setter
 @Getter
-@MappedSuperclass
 public abstract class BaseEntity {
 
-  @Id
-  @Column(name = "id", updatable = false, nullable = false)
   public UUID id;
 
   public BaseEntity() {
     id = UUID.randomUUID();
   }
 
-  @PrePersist
   protected void ensureId() {
     if (id == null) {
       id = UUID.randomUUID();

@@ -19,9 +19,6 @@ package org.pipelineframework.csv.common.domain;
 import com.opencsv.bean.CsvBindByName;
 import com.opencsv.bean.CsvIgnore;
 import com.opencsv.bean.CsvNumber;
-import jakarta.persistence.Convert;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -32,7 +29,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@MappedSuperclass
 @Getter
 @Setter
 @NoArgsConstructor
@@ -41,7 +37,6 @@ public abstract class AbstractPaymentOutput extends BaseEntity implements Serial
   @CsvIgnore private String csvPaymentsOutputFilename;
 
   @CsvIgnore
-  @Convert(converter = PathConverter.class)
   private Path csvPaymentsInputFilePath;
 
   @CsvBindByName(column = "CSV Id")
@@ -70,7 +65,6 @@ public abstract class AbstractPaymentOutput extends BaseEntity implements Serial
   @CsvNumber("#,###.00")
   BigDecimal fee;
 
-  @PrePersist
   public void useStablePaymentOutputId() {
     CsvPaymentsStableIdSupport.stableId(
             "PaymentOutput", csvId, recipient, amount, currency, status, message)

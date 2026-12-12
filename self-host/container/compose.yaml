@@ -53,7 +53,7 @@ services:
         -Dquarkus.http.insecure-requests=enabled
         -Dquarkus.grpc.server.use-separate-server=false
         -Dquarkus.grpc.server.plain-text=true
-        -Dquarkus.hibernate-orm.schema-management.strategy=drop-and-create
+        -Dpersistence.schema.auto-create=true
         -Dquarkus.otel.resource.attributes=service.name=csv-persistence
         ${TPF_CSV_OTEL_OPTIONS:-}
         -Dquarkus.otel.enabled=${TPF_CSV_OTEL_ENABLED:-false}

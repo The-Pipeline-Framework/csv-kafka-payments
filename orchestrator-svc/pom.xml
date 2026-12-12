@@ -35,6 +35,14 @@
         <!-- Compile the generated Durable decoder; its host is packaged separately. -->
         <dependency>
             <groupId>org.pipelineframework</groupId>
+            <artifactId>pipelineframework-runtime-aws</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.pipelineframework</groupId>
+            <artifactId>pipelineframework-runtime-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.pipelineframework</groupId>
             <artifactId>pipelineframework-aws-durable-coordination-host</artifactId>
             <scope>provided</scope>
         </dependency>
@@ -129,12 +137,7 @@
             <artifactId>testcontainers-kafka</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Hibernate Reactive and PostgreSQL reactive -->
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-hibernate-orm</artifactId>
-            <scope>test</scope>
-        </dependency>
+        <!-- PostgreSQL JDBC driver for E2E database verification -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-postgresql</artifactId>
