@@ -19,10 +19,6 @@ package org.pipelineframework.csv.common.domain;
 import static java.text.MessageFormat.format;
 
 import tools.jackson.databind.annotation.JsonDeserialize;
-import jakarta.persistence.Column;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Transient;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -31,8 +27,8 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.pipelineframework.persistence.annotation.SnapshotColumn;
 
-@MappedSuperclass
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -44,7 +40,7 @@ public abstract sealed class PaymentStatus extends BaseEntity implements Seriali
   private String customerReference;
 
   @NonNull
-  @Column(nullable = false)
+  @SnapshotColumn(nullable = false)
   private String reference;
 
   @NonNull private String status;
@@ -54,10 +50,9 @@ public abstract sealed class PaymentStatus extends BaseEntity implements Seriali
   @NonNull private UUID conversationId;
   @NonNull private Long statusCode;
 
-  @Transient private PaymentRecord paymentRecord;
+  private transient PaymentRecord paymentRecord;
   @NonNull private UUID paymentRecordId;
 
-  @PrePersist
   public void useStablePaymentStatusId() {
     CsvPaymentsStableIdSupport.stableId(
             getClass().getSimpleName(), paymentRecordId, reference, status, statusCode, message)

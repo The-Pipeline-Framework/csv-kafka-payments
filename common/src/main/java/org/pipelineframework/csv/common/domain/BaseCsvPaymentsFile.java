@@ -20,10 +20,6 @@ import java.io.File;
 import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.Objects;
-import jakarta.persistence.Convert;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Transient;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,13 +32,11 @@ import static java.text.MessageFormat.format;
 @Getter
 @Setter
 @Accessors(chain = true)
-@MappedSuperclass
 @NoArgsConstructor
 @SuppressWarnings("removal")
 public abstract class BaseCsvPaymentsFile extends BaseEntity implements Serializable {
-  @Transient @NonNull protected File csvFile;
+  @NonNull protected transient File csvFile;
 
-  @Convert(converter = PathConverter.class)
   protected Path filepath;
 
   public BaseCsvPaymentsFile(File file) {
@@ -56,7 +50,6 @@ public abstract class BaseCsvPaymentsFile extends BaseEntity implements Serializ
     return format("CsvPaymentsFile'{'filepath=''{0}'''}'", filepath);
   }
 
-  @PrePersist
   protected void useStableFileId() {
     CsvPaymentsStableIdSupport.stableId(getClass().getSimpleName(), filepath).ifPresent(stableId -> id = stableId);
   }

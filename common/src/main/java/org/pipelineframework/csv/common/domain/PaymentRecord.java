@@ -20,9 +20,6 @@ import static java.text.MessageFormat.format;
 
 import com.opencsv.bean.CsvBindByName;
 import com.opencsv.bean.CsvNumber;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.PrePersist;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -32,8 +29,9 @@ import java.util.Locale;
 import java.util.Objects;
 import lombok.*;
 import lombok.experimental.Accessors;
+import org.pipelineframework.persistence.annotation.SnapshotTable;
 
-@Entity
+@SnapshotTable("paymentrecord")
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -53,7 +51,6 @@ public class PaymentRecord extends BaseEntity implements Serializable {
   @CsvBindByName(column = "Currency")
   private Currency currency;
 
-  @Convert(converter = PathConverter.class)
   private Path csvPaymentsInputFilePath;
 
   @Override
@@ -67,8 +64,7 @@ public class PaymentRecord extends BaseEntity implements Serializable {
         csvPaymentsInputFilePath != null ? csvPaymentsInputFilePath.toString() : "null");
   }
 
-  @PrePersist
-  protected void useStablePaymentRecordId() {
+  public void useStablePaymentRecordId() {
     CsvPaymentsStableIdSupport.stableId(
             "PaymentRecord", csvPaymentsInputFilePath, csvId, recipient, amount, currency)
         .ifPresent(stableId -> id = stableId);
