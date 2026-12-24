@@ -46,6 +46,10 @@
         </dependency>
         <dependency>
             <groupId>org.pipelineframework</groupId>
+            <artifactId>persistence-sql-plugin</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.pipelineframework</groupId>
             <artifactId>pipelineframework-runtime-aws</artifactId>
         </dependency>
         <dependency>
