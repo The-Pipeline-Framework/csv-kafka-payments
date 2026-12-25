@@ -186,6 +186,14 @@ elif 'durable-action-lambda-svc/pom.xml' in args:
 else:raise AssertionError(args)
 ''')
             maven.chmod(0o755)
+            wrapper=root/'build-pipeline-runtime.sh'
+            wrapper.write_text('''#!/usr/bin/env bash
+set -euo pipefail
+: "${PIPELINE_CONFIG:?PIPELINE_CONFIG must be set}"
+[[ "${PIPELINE_TRANSPORT:-}" == "REST" ]]
+exec ./mvnw "$@"
+''')
+            wrapper.chmod(0o755)
             for rerun in range(2):
                 result=subprocess.run(['bash','-c','set -euo pipefail\nargs=(-Dmaven.repo.local=fixture); binding=fixture; pilot_repo=$PWD\n'+script[start:end]],cwd=root,capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stderr)
