@@ -705,6 +705,9 @@ abstract class AbstractCsvPaymentsEndToEnd {
         env.put("QUARKUS_OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf");
         env.put("QUARKUS_OTEL_TRACES_SAMPLER", "always_on");
         env.put("QUARKUS_OTEL_TRACES_SAMPLER_ARG", "1.0");
+        env.put("QUARKUS_OTEL_METRIC_EXPORT_INTERVAL", "1s");
+        env.put("QUARKUS_OTEL_BSP_SCHEDULE_DELAY", "1s");
+        env.put("OTEL_BSP_SCHEDULE_DELAY", "1000");
         env.put("QUARKUS_OBSERVABILITY_LGTM_ENABLED", "false");
         env.put("PIPELINE_TELEMETRY_ENABLED", "true");
         env.put("PIPELINE_TELEMETRY_TRACING_ENABLED", "true");

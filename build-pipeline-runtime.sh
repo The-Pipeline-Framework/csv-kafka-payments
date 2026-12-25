@@ -105,7 +105,7 @@ done
 # Quarkus workspace discovery requires the canonical pom.xml reactor. Using an alternate
 # top-level POM causes the aggregating application parent and its modules to be loaded twice.
 if [[ "$caller_selected_projects" == "true" ]]; then
-  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${pipeline_config_override_args[@]}" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
+  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" ${pipeline_config_override_args[@]+"${pipeline_config_override_args[@]}"} -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
 else
-  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${default_project_selection[@]}" "${pipeline_config_override_args[@]}" -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
+  "$MVN_BIN" "${maven_args[@]}" -f "$CSV_DIR/pom.xml" "${default_project_selection[@]}" ${pipeline_config_override_args[@]+"${pipeline_config_override_args[@]}"} -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport="$PIPELINE_TRANSPORT" clean install "$@"
 fi

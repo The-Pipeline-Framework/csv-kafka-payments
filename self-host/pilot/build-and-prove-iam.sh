@@ -110,21 +110,23 @@ binding="-Dcsv.cloud.binding-file=$pilot_repo/target/iam-fixture-transport.json"
 # Preserve the unbound artifact whose digest belongs to the native worker/S3 receipt.
 cp ingress-lambda-svc/target/function.zip target/pilot-local-proof/worker-variant/ingress-function.zip
 # A previous proof leaves NATIVE installed. Always select the action's own variant.
-./mvnw -B -ntp -pl orchestrator-svc clean install -DskipTests -DskipITs=true \
-  -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport=REST \
+# Route through build-pipeline-runtime.sh so config/pipeline.runtime.yaml is installed
+# and orchestrator-svc keeps its REST client steps separate from pipeline-runtime-svc.
+PIPELINE_CONFIG="$pilot_repo/config/pipeline.pilot.tpl" PIPELINE_TRANSPORT=REST \
+./build-pipeline-runtime.sh \
+  -pl orchestrator-svc -DskipTests -DskipITs=true \
   -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=AWS_DURABLE \
   -Dtpf.build.function.http-bridge=false -Dtpf.build.lambda.scope=compile \
-  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.tpl" \
   -Dquarkus.container-image.build=false "${args[@]}"
 ./mvnw -B -ntp -f durable-action-lambda-svc/pom.xml verify \
   -Dquarkus.container-image.build=false "${args[@]}" "$binding"
 # Both HTTP Lambda consumers require matching producers. The earlier native proof
 # installed AWS_DURABLE pipeline-runtime classes, which include custom handlers.
-./mvnw -B -ntp -pl pipeline-runtime-svc,orchestrator-svc clean install -DskipTests -DskipITs=true \
-  -Dcsv.runtime.layout=pipeline-runtime -Dtpf.build.transport=REST \
+PIPELINE_CONFIG="$pilot_repo/config/pipeline.pilot.tpl" PIPELINE_TRANSPORT=REST \
+./build-pipeline-runtime.sh \
+  -pl pipeline-runtime-svc,orchestrator-svc -DskipTests -DskipITs=true \
   -Dtpf.build.platform=FUNCTION -Dtpf.build.coordination.host=NATIVE \
   -Dtpf.build.function.http-bridge=true -Dtpf.build.lambda.scope=compile \
-  "-Dpipeline.configArg=-Apipeline.config=$pilot_repo/config/pipeline.pilot.tpl" \
   -Dquarkus.container-image.build=false "${args[@]}"
 ./mvnw -B -ntp -f ingress-lambda-svc/pom.xml verify \
   -Dquarkus.container-image.build=false "${args[@]}" "$binding"
