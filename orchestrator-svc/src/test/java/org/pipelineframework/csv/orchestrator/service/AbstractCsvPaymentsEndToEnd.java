@@ -2512,13 +2512,19 @@ abstract class AbstractCsvPaymentsEndToEnd {
         }
 
         JsonNode serviceNames = tempoServiceNameValues();
+        JsonNode spanNames = tempoTagValues("name");
+        JsonNode orchestratorTraces = tempoSearchQuietly("{ resource.service.name = \"orchestrator-svc\" }");
         fail(
                 "Timed out waiting for Tempo traces after "
                         + TEMPO_SEARCH_TIMEOUT_SECONDS
                         + "s. Last search response: "
                         + lastResponse
                         + ". Service names visible in Tempo: "
-                        + serviceNames);
+                        + serviceNames
+                        + ". Span names visible in Tempo: "
+                        + spanNames
+                        + ". Orchestrator traces visible in Tempo: "
+                        + orchestratorTraces);
         return OBJECT_MAPPER.getNodeFactory().nullNode();
     }
 
@@ -2651,10 +2657,23 @@ abstract class AbstractCsvPaymentsEndToEnd {
     }
 
     private JsonNode tempoServiceNameValues() {
+        return tempoTagValues("service.name");
+    }
+
+    private JsonNode tempoTagValues(String tagName) {
         try {
-            return httpGetJson(URI.create(tempoApiBaseUrl() + "/api/search/tag/service.name/values"));
+            return httpGetJson(URI.create(tempoApiBaseUrl() + "/api/search/tag/" + tagName + "/values"));
         } catch (Exception e) {
-            LOG.warnf(e, "Unable to query Tempo service.name values.");
+            LOG.warnf(e, "Unable to query Tempo %s values.", tagName);
+            return OBJECT_MAPPER.getNodeFactory().nullNode();
+        }
+    }
+
+    private JsonNode tempoSearchQuietly(String traceQl) {
+        try {
+            return searchTempo(traceQl);
+        } catch (Exception e) {
+            LOG.warnf(e, "Unable to query Tempo with %s.", traceQl);
             return OBJECT_MAPPER.getNodeFactory().nullNode();
         }
     }
