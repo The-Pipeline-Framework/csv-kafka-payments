@@ -46,7 +46,6 @@ services:
       # Local/demo only: drop-and-create destroys persistence data on restart.
       # Use a non-destructive schema strategy outside this throwaway stack.
       JAVA_TOOL_OPTIONS: >-
-        --enable-preview
         -Dquarkus.http.host=0.0.0.0
         -Dquarkus.http.port=8282
         -Dquarkus.http.ssl-port=0
@@ -86,7 +85,6 @@ services:
       CLIENT_TRUSTSTORE_PATH: "${TPF_REPO_ROOT:?TPF_REPO_ROOT must be set}/target/dev-certs/pipeline-runtime-svc/client-truststore.jks"
       CLIENT_TRUSTSTORE_PASSWORD: secret
       JAVA_TOOL_OPTIONS: >-
-        --enable-preview
         -Dquarkus.http.host=0.0.0.0
         -Dquarkus.http.port=8183
         -Dquarkus.http.ssl-port=0
@@ -172,7 +170,6 @@ services:
       CLIENT_TRUSTSTORE_PATH: "${TPF_REPO_ROOT:?TPF_REPO_ROOT must be set}/target/dev-certs/orchestrator-svc/client-truststore.jks"
       CLIENT_TRUSTSTORE_PASSWORD: secret
       JAVA_TOOL_OPTIONS: >-
-        --enable-preview
         -Dquarkus.http.host=0.0.0.0
         -Dquarkus.http.port=8182
         -Dquarkus.http.ssl-port=0
@@ -291,7 +288,6 @@ services:
       SERVER_KEYSTORE_PATH: "${TPF_REPO_ROOT:?TPF_REPO_ROOT must be set}/target/dev-certs/orchestrator-svc/server-keystore.jks"
       CLIENT_TRUSTSTORE_PATH: "${TPF_REPO_ROOT:?TPF_REPO_ROOT must be set}/target/dev-certs/orchestrator-svc/client-truststore.jks"
       JAVA_TOOL_OPTIONS: >-
-        --enable-preview
         -Dquarkus.http.host=0.0.0.0
         -Dquarkus.http.port=8082
         -Dquarkus.http.ssl-port=0

@@ -2,7 +2,7 @@
 
 ## Development dependency policy
 
-Jib JVM builds inherit the pinned Temurin Java 21 JRE and non-root UID 185 from the root POM.
+Jib JVM builds inherit the pinned Temurin Java 25 LTS JRE and non-root UID 185 from the root POM.
 Use JVM-standard `JAVA_TOOL_OPTIONS` for runtime flags; `JAVA_OPTS_APPEND` belongs to the old Red Hat launcher.
 Keep native base images independent. Verify packaged startup and E2E behaviour when refreshing the JVM image digest.
 

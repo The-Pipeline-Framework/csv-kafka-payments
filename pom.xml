@@ -63,7 +63,7 @@
 
     <properties>
         <!-- Pin the Java 21 JVM image; avoid Quarkus's implicit Red Hat registry download. -->
-        <quarkus.jib.base-jvm-image>docker.io/library/eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269</quarkus.jib.base-jvm-image>
+        <quarkus.jib.base-jvm-image>docker.io/library/eclipse-temurin:25-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb</quarkus.jib.base-jvm-image>
         <quarkus.jib.user>185</quarkus.jib.user>
         <!--
         ================================================================================
@@ -99,7 +99,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
-        <enablePreview>true</enablePreview>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.version>4.0.1</quarkus.platform.version>
@@ -118,8 +117,7 @@
         <quarkus.container-image.tag>latest</quarkus.container-image.tag>
         <quarkus.container-image.group>csv-payments</quarkus.container-image.group>
         <quarkus.jib.platforms>linux/amd64,linux/arm64/v8</quarkus.jib.platforms>
-        <quarkus.jib.jvm-additional-arguments>--enable-preview</quarkus.jib.jvm-additional-arguments>
-        <lombok.version>1.18.36</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <assertj.version>3.27.7</assertj.version>
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -413,7 +411,6 @@
                         <source>21</source>
                         <target>21</target>
                         <release>21</release>
-                        <enablePreview>true</enablePreview>
                         <useIncrementalCompilation>false</useIncrementalCompilation>
                         <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
                         <annotationProcessorPaths>
@@ -554,7 +551,6 @@
                     <version>${quarkus.platform.version}</version>
                     <extensions>true</extensions>
                     <configuration>
-                        <jvmArgs>--enable-preview</jvmArgs>
                         <sourceDir>${project.build.directory}/generated-sources/annotations</sourceDir>
                     </configuration>
                     <executions>
@@ -593,7 +589,7 @@
                             <csv.runtime.layout>${csv.runtime.layout}</csv.runtime.layout>
                         </systemPropertyVariables>
                         <!--suppress UnresolvedMavenProperty -->
-                        <argLine>@{argLine} ${surefireArgLine} --enable-preview -XX:+EnableDynamicAgentLoading</argLine>
+                        <argLine>@{argLine} ${surefireArgLine} -XX:+EnableDynamicAgentLoading</argLine>
                     </configuration>
                 </plugin>
                 <plugin>
@@ -605,7 +601,7 @@
                             <csv.runtime.layout>${csv.runtime.layout}</csv.runtime.layout>
                         </systemPropertyVariables>
                         <!--suppress UnresolvedMavenProperty -->
-                        <argLine>@{argLine} ${surefireArgLine} --enable-preview</argLine>
+                        <argLine>@{argLine} ${surefireArgLine}</argLine>
                     </configuration>
                     <executions>
                         <execution>

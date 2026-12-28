@@ -60,7 +60,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.36</version>
+            <version>1.18.48</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -214,7 +214,6 @@
             <properties>
                 <quarkus.native.container-build>true</quarkus.native.container-build>
                 <quarkus.native.additional-build-args>
-                    --enable-preview,
                     --initialize-at-run-time=org.apache.commons.logging.impl.Log4jApiLogFactory
                 </quarkus.native.additional-build-args>
             </properties>
