@@ -13,7 +13,7 @@ HOST_SOURCE=args.host_source or ('pinned-fixture' if args.host_jar else 'default
 HOST_ARTIFACT_SOURCE={'pinned-fixture':'explicit pinned artifact; provenance in qualification receipt','bom-dependency':'bom-managed maven dependency; sha256 fingerprinted from active cache','default-snapshot':'normal public snapshot'}[HOST_SOURCE]
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 java_home=os.environ.get('JAVA_HOME');javac=shutil.which('javac')
-if not java_home and not javac:raise RuntimeError('A JDK 21 installation is required; set JAVA_HOME')
+if not java_home and not javac:raise RuntimeError('A JDK 21 or 25 installation is required; set JAVA_HOME')
 JAVA=pathlib.Path(java_home)/'bin' if java_home else pathlib.Path(javac).parent
 EVIDENCE=ROOT/'target/pilot-local-proof';EVIDENCE.mkdir(parents=True,exist_ok=True)
 COMPOSE=['docker','compose','-f',str(ROOT/'self-host/container/compose.finite-proof.yaml')]
@@ -51,7 +51,7 @@ except BlockingIOError:raise RuntimeError('Another CSV native proof owns the loc
 assert not run(COMPOSE+['ps','--quiet']).strip(),'Existing proof container; refuse takeover'
 (EVIDENCE/'result.json').unlink(missing_ok=True)
 java_version=subprocess.run([str(JAVA/'java'),'-version'],text=True,capture_output=True,check=True)
-assert 'version "21.' in java_version.stderr,'Set JAVA_HOME to JDK 21 for the pinned proof'
+assert any(v in java_version.stderr for v in ('version "21.', 'version "25.')),'Set JAVA_HOME to JDK 21 or JDK 25 for the pinned proof'
 if UNPACK.exists():shutil.rmtree(UNPACK)
 with zipfile.ZipFile(ZIP) as z:z.extractall(UNPACK)
 for name in ('InvokePilot','InvokeNativeIngress'):
