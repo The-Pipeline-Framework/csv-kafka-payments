@@ -40,7 +40,7 @@ jobs:
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
           cache-path: ${{ github.workspace }}/.m2/repository
 
@@ -48,9 +48,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          native_args='--enable-preview'
+          native_args=''
           if [[ '${{ matrix.service }}' == input-csv-file-processing-svc ]]; then
-            native_args='--enable-preview,--initialize-at-run-time=org.apache.commons.logging.impl.Log4jApiLogFactory'
+            native_args='--initialize-at-run-time=org.apache.commons.logging.impl.Log4jApiLogFactory'
           fi
           ./mvnw -B --no-transfer-progress -Dmaven.repo.local="$GITHUB_WORKSPACE/.m2/repository" \
             -f pom.xml -pl '${{ matrix.service }}' -am -DskipTests \

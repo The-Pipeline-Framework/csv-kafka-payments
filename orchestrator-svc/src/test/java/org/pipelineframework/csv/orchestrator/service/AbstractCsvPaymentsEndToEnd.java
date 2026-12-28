@@ -1487,7 +1487,6 @@ abstract class AbstractCsvPaymentsEndToEnd {
         ProcessBuilder pb =
                 new ProcessBuilder(
                         "java",
-                        "--enable-preview",
                         "-jar",
                         jar.toString(),
                         "--ingest-once");
@@ -1496,7 +1495,6 @@ abstract class AbstractCsvPaymentsEndToEnd {
         pb.environment().put("PIPELINE_ORCHESTRATOR_RELEASE_VERSION", E2E_RELEASE_VERSION);
         pb.environment().put("PIPELINE_CONFIG", writeE2ePipelineConfig().toString());
         pb.environment().put("PIPELINE_OBJECT_INGEST_AUTOSTART", "false");
-        pb.environment().put("QUARKUS_JIB_JVM_ADDITIONAL_ARGUMENTS", "--enable-preview");
         pb.environment().put("PIPELINE_ORCHESTRATOR_MODE", "QUEUE_ASYNC");
         pb.environment().put("PIPELINE_ORCHESTRATOR_RESUME_TOKEN_SECRET", E2E_RESUME_TOKEN_SECRET);
         pb.environment().put("PIPELINE_ORCHESTRATOR_IDEMPOTENCY_POLICY", "CLIENT_KEY_REQUIRED");

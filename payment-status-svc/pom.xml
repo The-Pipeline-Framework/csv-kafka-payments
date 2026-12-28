@@ -48,7 +48,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.36</version>
+            <version>1.18.48</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -177,9 +177,6 @@
             <id>native</id>
             <properties>
                 <quarkus.native.container-build>true</quarkus.native.container-build>
-                <quarkus.native.additional-build-args>
-                    --enable-preview
-                </quarkus.native.additional-build-args>
             </properties>
             <build>
                 <plugins>
